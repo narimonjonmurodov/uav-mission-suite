@@ -15,11 +15,11 @@ import time
 from collections import deque
 
 import cv2
-from PyQt5.QtCore import QObject, QRect, QThread, Qt, pyqtSignal
+from PyQt5.QtCore import QEvent, QObject, QRect, QThread, Qt, pyqtSignal
 from PyQt5.QtGui import QColor, QFont, QImage, QPainter, QPen, QPixmap
 from PyQt5.QtWidgets import (
-    QDoubleSpinBox, QGridLayout, QHBoxLayout, QLabel, QPlainTextEdit, QPushButton,
-    QSizePolicy, QSlider, QVBoxLayout, QWidget
+    QDoubleSpinBox, QFrame, QGridLayout, QHBoxLayout, QLabel, QPlainTextEdit, QPushButton,
+    QScrollArea, QSizePolicy, QSlider, QVBoxLayout, QWidget
 )
 
 from .. import theme
@@ -338,6 +338,32 @@ class _AxisControl(QWidget):
         return float(self.spin.value())
 
 
+class _SideScroll(QScrollArea):
+    """Right column: scrolls when the window is too low, so the controls are never squeezed."""
+
+    def __init__(self, content, width):
+        super().__init__()
+        self.setFixedWidth(width)
+        self.setWidgetResizable(True)
+        self.setFrameShape(QFrame.NoFrame)
+        self.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        self.viewport().setAutoFillBackground(False)
+        content.setObjectName("Transparent")
+        content.setStyleSheet("QWidget#Transparent { background: transparent; }")
+        self._inputs = content.findChildren(QSlider) + content.findChildren(QDoubleSpinBox)
+        self.setWidget(content)
+        for w in self._inputs:
+            w.installEventFilter(self)
+
+    def eventFilter(self, obj, event):
+        # While the column can scroll, the wheel scrolls it and never changes yaw / pitch / zoom.
+        # (Qt also sends the scroll area's own events through here: those must pass.)
+        if event.type() == QEvent.Wheel and obj in self._inputs and self.verticalScrollBar().maximum() > 0:
+            event.ignore()
+            return True
+        return super().eventFilter(obj, event)
+
+
 class GimbalPage(Page):
     def __init__(self, ctx):
         super().__init__(ctx)
@@ -372,7 +398,6 @@ class GimbalPage(Page):
         row.addWidget(video_card, 1)
 
         side = QWidget()
-        side.setFixedWidth(380)
         sl = QVBoxLayout(side)
         sl.setContentsMargins(0, 0, 0, 0)
         sl.setSpacing(14)
@@ -430,7 +455,7 @@ class GimbalPage(Page):
         log.body.addWidget(self.log, 1)
         sl.addWidget(log, 1)
 
-        row.addWidget(side)
+        row.addWidget(_SideScroll(side, 380))
         self.root.addLayout(row, 1)
 
     # ------------------------------------------------------------------ video lifecycle

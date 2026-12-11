@@ -5,6 +5,9 @@ Each watched service has its OWN thread and its OWN SSH connection running
     sudo journalctl -u <service> -f -n 100
 so several services can be watched at the same time without blocking each other.
 Read-only: nothing is started, stopped or changed on the Jetson.
+
+While typing a new name, matching Jetson services are suggested (names that START with what
+was typed). The list is read once over SSH when the page opens, or with Refresh.
 """
 import re
 import threading
@@ -12,9 +15,9 @@ import time
 from html import escape
 
 from PyQt5.QtCore import QObject, Qt, QTimer, pyqtSignal
-from PyQt5.QtGui import QGuiApplication, QTextCursor
+from PyQt5.QtGui import QColor, QGuiApplication, QIcon, QPainter, QPixmap, QStandardItem, QStandardItemModel, QTextCursor
 from PyQt5.QtWidgets import (
-    QCheckBox, QFrame, QHBoxLayout, QLabel, QLineEdit, QListWidget, QListWidgetItem,
+    QCheckBox, QCompleter, QFrame, QHBoxLayout, QLabel, QLineEdit, QListWidget, QListWidgetItem,
     QPlainTextEdit, QPushButton, QStackedWidget, QVBoxLayout, QWidget
 )
 
@@ -142,6 +145,85 @@ class ServiceWatcher(QObject):
                         pass
                     self._client = None
         self._emit(self.phase, "stopped", "Stopped")
+
+
+# ============================================================================ name suggestions
+# Loaded units (with their state) + installed unit files (also the ones not loaded right now).
+LIST_COMMAND = ("systemctl list-units --type=service --all --no-legend --plain --no-pager 2>/dev/null; "
+                "echo @@FILES@@; "
+                "systemctl list-unit-files --type=service --no-legend --no-pager 2>/dev/null")
+STATE_COLOR = {"running": theme.OK, "failed": theme.ERR, "starting": theme.INFO, "stopping": theme.WARN,
+               "stopped": theme.IDLE}
+
+
+def _state_word(active, sub):
+    if active == "active":
+        return "running" if sub == "running" else f"active ({sub})"
+    return {"inactive": "stopped", "activating": "starting", "deactivating": "stopping"}.get(active, active)
+
+
+def parse_service_list(text):
+    """Output of LIST_COMMAND -> {service name: state word}."""
+    loaded, _, files = text.partition("@@FILES@@")
+    found = {}
+    for line in loaded.splitlines():
+        p = line.split()
+        if len(p) >= 4 and p[0].endswith(".service") and p[1] != "not-found":
+            found[p[0]] = _state_word(p[2], p[3])
+    default = "stopped" if found else ""          # no live states if systemd could not be asked
+    for line in files.splitlines():
+        p = line.split()
+        if p and p[0].endswith(".service") and not p[0].endswith("@.service"):   # skip templates
+            found.setdefault(p[0], "masked" if len(p) > 1 and p[1] == "masked" else default)
+    return {n: st for n, st in found.items() if ssh.SERVICE_NAME_RE.match(n)}
+
+
+class ServiceListLoader(QObject):
+    """Reads the Jetson's service names once, in its own thread (never blocks the window)."""
+    done = pyqtSignal(int, dict, str)     # request number, {name: state}, error text
+
+    def __init__(self, profile, number):
+        super().__init__()
+        self.profile = profile
+        self.number = number
+
+    def start(self):
+        threading.Thread(target=self._run, name="ServiceList", daemon=True).start()
+
+    def _run(self):
+        names, error, client = {}, "", None
+        try:
+            client = ssh.connect(self.profile)
+            _, out, _ = ssh.run(client, LIST_COMMAND, timeout=15)
+            names = parse_service_list(out)
+            if not names:
+                error = "the Jetson returned no services"
+        except ssh.SSHError as e:
+            error = str(e)
+        except Exception as e:
+            error = f"{type(e).__name__}: {e}"
+        finally:
+            if client is not None:
+                try:
+                    client.close()
+                except Exception:
+                    pass
+        try:
+            self.done.emit(self.number, names, error)
+        except RuntimeError:
+            pass
+
+
+def _dot_icon(color):
+    pm = QPixmap(10, 10)
+    pm.fill(Qt.transparent)
+    p = QPainter(pm)
+    p.setRenderHint(QPainter.Antialiasing)
+    p.setPen(Qt.NoPen)
+    p.setBrush(QColor(color))
+    p.drawEllipse(1, 1, 8, 8)
+    p.end()
+    return QIcon(pm)
 
 
 class ServicePanel(QWidget):
@@ -331,6 +413,33 @@ class ServicesPage(Page):
         add_row.addWidget(self.f_new, 1)
         add_row.addWidget(btn_add)
         left.body.addLayout(add_row)
+        suggest_row = QHBoxLayout()
+        self.suggest_msg = hint("")
+        self.btn_refresh = QPushButton("⟳ Refresh")
+        self.btn_refresh.setObjectName("Chip")
+        self.btn_refresh.setToolTip("Read the service names from the Jetson again")
+        self.btn_refresh.clicked.connect(self._load_suggestions)
+        suggest_row.addWidget(self.suggest_msg, 1)
+        suggest_row.addWidget(self.btn_refresh, 0, Qt.AlignTop)
+        left.body.addLayout(suggest_row)
+        self._jetson_services = {}        # name -> state, from the Jetson
+        self._loader = None
+        self._load_number = 0
+        self._icons = {}
+        self._suggest_model = QStandardItemModel(self)
+        self.completer = QCompleter(self._suggest_model, self)
+        self.completer.setCompletionRole(Qt.UserRole)          # match on the name only
+        self.completer.setCaseSensitivity(Qt.CaseInsensitive)
+        self.completer.setFilterMode(Qt.MatchStartsWith)
+        self.completer.setCompletionMode(QCompleter.PopupCompletion)
+        self.completer.setMaxVisibleItems(12)
+        self.completer.popup().setMinimumWidth(320)
+        self.completer.popup().setStyleSheet(
+            f"QListView {{ background: {theme.SURFACE_2}; color: {theme.TEXT}; border: 1px solid {theme.BORDER};"
+            f" outline: none; }} QListView::item {{ padding: 5px 6px; }}"
+            f" QListView::item:selected {{ background: {theme.ACCENT}; color: white; }}")
+        self.completer.activated[str].connect(self._pick_suggestion)
+        self.f_new.setCompleter(self.completer)
         self.add_msg = hint("")
         left.body.addWidget(self.add_msg)
         left.body.addWidget(section_label("Your services"))
@@ -369,7 +478,84 @@ class ServicesPage(Page):
         if self.list.count():
             self.list.setCurrentRow(0)
         self._update_buttons()
+        self._show_suggest_state()
         ctx.jetson_changed.connect(self._on_jetson_changed)
+
+    def on_enter(self):
+        self._load_suggestions()
+
+    # ---------------------------------------------------------------- name suggestions
+    def _load_suggestions(self):
+        if self._loader is not None:
+            return                                      # already loading
+        profile = self.ctx.config.jetson()
+        if not profile:
+            self._jetson_services = {}
+            self._fill_suggestions()
+            self._show_suggest_state()
+            return
+        self._load_number += 1
+        self._loader = ServiceListLoader(profile, self._load_number)
+        self._loader.done.connect(self._on_suggestions)
+        self._loader.start()
+        self.btn_refresh.setEnabled(False)
+        self.suggest_msg.setText("Loading service names from the Jetson…")
+
+    def _on_suggestions(self, number, names, error):
+        if number != self._load_number:
+            return                                      # answer to an older request
+        self._loader = None
+        self.btn_refresh.setEnabled(True)
+        if error:
+            self.suggest_msg.setText(f"<span style='color:{theme.WARN}'>Could not load service names: "
+                                     f"{escape(error)}</span> You can still type the full name.")
+            return
+        self._jetson_services = names
+        self._fill_suggestions()
+        self._show_suggest_state()
+
+    def _show_suggest_state(self):
+        if self._loader is not None:
+            return
+        if not self.ctx.config.jetson():
+            self.suggest_msg.setText("Name suggestions need the Jetson login (Connection page).")
+        elif self._jetson_services:
+            self.suggest_msg.setText(f"{len(self._jetson_services)} Jetson services — type the first "
+                                     "letters to see matching names.")
+        else:
+            self.suggest_msg.setText("Name suggestions are read from the Jetson when this page opens.")
+
+    def _fill_suggestions(self):
+        """Jetson services that are not already in the list, sorted by name."""
+        self._suggest_model.clear()
+        for name in sorted(self._jetson_services, key=str.lower):
+            if name in self.panels:
+                continue
+            state = self._jetson_services[name]
+            item = QStandardItem(f"{name}   —   {state}" if state else name)
+            item.setData(name, Qt.UserRole)
+            color = STATE_COLOR.get(state.split(" ")[0], theme.WARN) if state else theme.IDLE
+            if color not in self._icons:
+                self._icons[color] = _dot_icon(color)
+            item.setIcon(self._icons[color])
+            item.setEditable(False)
+            self._suggest_model.appendRow(item)
+
+    def _refill_suggestions_later(self):
+        # Not at once: the suggestion list may still be handling the Enter key that added the name.
+        QTimer.singleShot(0, self._fill_suggestions)
+
+    def _pick_suggestion(self, name):
+        # Choosing a suggestion adds it straight away (after the line edit has taken the text).
+        QTimer.singleShot(0, lambda: self._add_picked(name))
+
+    def _add_picked(self, name):
+        if name in self.panels:              # Enter in the box has already added it
+            if self.f_new.text() == name:
+                self.f_new.clear()
+            return
+        self.f_new.setText(name)
+        self._add()
 
     # ---------------------------------------------------------------- list mgmt
     def _list_item_text(self, name):
@@ -400,6 +586,7 @@ class ServicesPage(Page):
         self.f_new.clear()
         self.add_msg.setText(f"<span style='color:{theme.OK}'>Added and saved.</span>")
         self._update_buttons()
+        self._refill_suggestions_later()
         self.ctx.services_changed.emit()
 
     def _select(self, row):
@@ -422,6 +609,7 @@ class ServicesPage(Page):
         self._drop(name)
         self.ctx.config.remove_service(name)
         self._update_buttons()
+        self._refill_suggestions_later()
         self.ctx.services_changed.emit()
 
     def _clear_all(self):
@@ -435,6 +623,7 @@ class ServicesPage(Page):
             self._drop(name)
         self.ctx.config.clear_services()
         self._update_buttons()
+        self._refill_suggestions_later()
         self.ctx.services_changed.emit()
 
     def _drop(self, name):
@@ -459,6 +648,15 @@ class ServicesPage(Page):
         self.btn_stop_all.setEnabled(any(p.is_watching() for p in self.panels.values()))
 
     def _on_jetson_changed(self):
+        # Other Jetson / login: forget the old names; read them again if this page is open.
+        self._load_number += 1
+        self._loader = None
+        self.btn_refresh.setEnabled(True)
+        self._jetson_services = {}
+        self._fill_suggestions()
+        self._show_suggest_state()
+        if self.isVisible():
+            self._load_suggestions()
         # Restart running watchers so they use the new login.
         for panel in self.panels.values():
             if panel.is_watching():
