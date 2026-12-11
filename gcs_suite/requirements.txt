@@ -1,0 +1,6 @@
+# Unified GCS - ground PC (Ubuntu 22.04+ / Windows 10+), Python 3.9+
+PyQt5>=5.15
+opencv-python>=4.8      # RTSP video (FFmpeg backend) - works on Linux and Windows
+numpy>=1.21
+paramiko>=2.9           # SSH (services, pre-flight, terminal)
+pyte>=0.8.1             # VT100/xterm emulator for the built-in terminal
