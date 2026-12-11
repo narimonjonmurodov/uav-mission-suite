@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="620" viewBox="0 0 1200 620" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif">
+<defs><marker id="m" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8b5cf6"/></marker></defs>
+<rect width="1200" height="620" rx="18" fill="#0b1220"/>
+<text x="40" y="52" fill="#f8fafc" font-size="26" font-weight="800">Jetson setup at a glance</text>
+<text x="40" y="80" fill="#94a3b8" font-size="15">Do this once per Jetson. Details for every step are in section 5.</text>
+<rect x="40" y="104" width="351" height="190" rx="14" fill="#111c33" stroke="#1e3a5f" stroke-width="2"/>
+<circle cx="74" cy="140" r="18" fill="#8b5cf6"/>
+<text x="74" y="146" fill="#fff" font-size="17" font-weight="800" text-anchor="middle">1</text>
+<text x="102" y="146" fill="#f1f5f9" font-size="17" font-weight="800">JetPack</text>
+<text x="60" y="180" fill="#cbd5e1" font-size="13.5">Flash with NVIDIA SDK Manager:</text>
+<text x="60" y="201" fill="#cbd5e1" font-size="13.5">CUDA, TensorRT and OpenCV</text>
+<text x="60" y="222" fill="#cbd5e1" font-size="13.5">with GStreamer included.</text>
+<rect x="56" y="248" width="319" height="30" rx="7" fill="#020617" stroke="#1e293b"/>
+<text x="66" y="268" fill="#86efac" font-size="12" font-family="DejaVu Sans Mono, Consolas, monospace">GStreamer: YES</text>
+<path d="M395 199 H421" stroke="#8b5cf6" stroke-width="3" marker-end="url(#m)"/>
+<rect x="425" y="104" width="351" height="190" rx="14" fill="#111c33" stroke="#1e3a5f" stroke-width="2"/>
+<circle cx="459" cy="140" r="18" fill="#8b5cf6"/>
+<text x="459" y="146" fill="#fff" font-size="17" font-weight="800" text-anchor="middle">2</text>
+<text x="487" y="146" fill="#f1f5f9" font-size="17" font-weight="800">Python packages</text>
+<text x="445" y="180" fill="#cbd5e1" font-size="13.5">Only three packages from pip.</text>
+<text x="445" y="201" fill="#cbd5e1" font-size="13.5">Never pip-install opencv-python</text>
+<text x="445" y="222" fill="#cbd5e1" font-size="13.5">(it has no GStreamer).</text>
+<rect x="441" y="248" width="319" height="30" rx="7" fill="#020617" stroke="#1e293b"/>
+<text x="451" y="268" fill="#86efac" font-size="12" font-family="DejaVu Sans Mono, Consolas, monospace">pip3 install "numpy&lt;2" pymavlink pyserial</text>
+<path d="M779 199 H805" stroke="#8b5cf6" stroke-width="3" marker-end="url(#m)"/>
+<rect x="809" y="104" width="351" height="190" rx="14" fill="#111c33" stroke="#1e3a5f" stroke-width="2"/>
+<circle cx="843" cy="140" r="18" fill="#8b5cf6"/>
+<text x="843" y="146" fill="#fff" font-size="17" font-weight="800" text-anchor="middle">3</text>
+<text x="871" y="146" fill="#f1f5f9" font-size="17" font-weight="800">Serial port</text>
+<text x="829" y="180" fill="#cbd5e1" font-size="13.5">Let your user open the FC port</text>
+<text x="829" y="201" fill="#cbd5e1" font-size="13.5">and free it from the console,</text>
+<text x="829" y="222" fill="#cbd5e1" font-size="13.5">then reboot.</text>
+<rect x="825" y="248" width="319" height="30" rx="7" fill="#020617" stroke="#1e293b"/>
+<text x="835" y="268" fill="#86efac" font-size="12" font-family="DejaVu Sans Mono, Consolas, monospace">usermod -aG dialout &lt;user&gt;</text>
+<rect x="40" y="328" width="351" height="190" rx="14" fill="#111c33" stroke="#1e3a5f" stroke-width="2"/>
+<circle cx="74" cy="364" r="18" fill="#8b5cf6"/>
+<text x="74" y="370" fill="#fff" font-size="17" font-weight="800" text-anchor="middle">4</text>
+<text x="102" y="370" fill="#f1f5f9" font-size="17" font-weight="800">Copy + configure</text>
+<text x="60" y="404" fill="#cbd5e1" font-size="13.5">Copy mission files, the model</text>
+<text x="60" y="425" fill="#cbd5e1" font-size="13.5">and camera scripts. Set IPs and</text>
+<text x="60" y="446" fill="#cbd5e1" font-size="13.5">folders at the top of each file.</text>
+<rect x="56" y="472" width="319" height="30" rx="7" fill="#020617" stroke="#1e293b"/>
+<text x="66" y="492" fill="#86efac" font-size="12" font-family="DejaVu Sans Mono, Consolas, monospace">GCS_IP · RTSP_URL · SCRIPT_DIR</text>
+<path d="M395 423 H421" stroke="#8b5cf6" stroke-width="3" marker-end="url(#m)"/>
+<rect x="425" y="328" width="351" height="190" rx="14" fill="#111c33" stroke="#1e3a5f" stroke-width="2"/>
+<circle cx="459" cy="364" r="18" fill="#8b5cf6"/>
+<text x="459" y="370" fill="#fff" font-size="17" font-weight="800" text-anchor="middle">5</text>
+<text x="487" y="370" fill="#f1f5f9" font-size="17" font-weight="800">Services</text>
+<text x="445" y="404" fill="#cbd5e1" font-size="13.5">One systemd service each for</text>
+<text x="445" y="425" fill="#cbd5e1" font-size="13.5">splitter, vision and transmitter;</text>
+<text x="445" y="446" fill="#cbd5e1" font-size="13.5">enable them to start on boot.</text>
+<rect x="441" y="472" width="319" height="30" rx="7" fill="#020617" stroke="#1e293b"/>
+<text x="451" y="492" fill="#86efac" font-size="12" font-family="DejaVu Sans Mono, Consolas, monospace">systemctl enable --now …</text>
+<path d="M779 423 H805" stroke="#8b5cf6" stroke-width="3" marker-end="url(#m)"/>
+<rect x="809" y="328" width="351" height="190" rx="14" fill="#111c33" stroke="#1e3a5f" stroke-width="2"/>
+<circle cx="843" cy="364" r="18" fill="#8b5cf6"/>
+<text x="843" y="370" fill="#fff" font-size="17" font-weight="800" text-anchor="middle">6</text>
+<text x="871" y="370" fill="#f1f5f9" font-size="17" font-weight="800">Verify</text>
+<text x="829" y="404" fill="#cbd5e1" font-size="13.5">Watch the logs — or open the</text>
+<text x="829" y="425" fill="#cbd5e1" font-size="13.5">Services and Pre-flight pages</text>
+<text x="829" y="446" fill="#cbd5e1" font-size="13.5">in Unified GCS.</text>
+<rect x="825" y="472" width="319" height="30" rx="7" fill="#020617" stroke="#1e293b"/>
+<text x="835" y="492" fill="#86efac" font-size="12" font-family="DejaVu Sans Mono, Consolas, monospace">journalctl -u &lt;service&gt; -f</text>
+<rect x="40" y="538" width="1120" height="44" rx="10" fill="#052e1a" stroke="#166534"/>
+<text x="60" y="566" fill="#bbf7d0" font-size="15" font-weight="700">Done when the Pre-flight Check shows READY FOR FLIGHT.</text>
+</svg>

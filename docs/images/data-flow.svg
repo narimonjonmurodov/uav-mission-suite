@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="560" viewBox="0 0 1200 560" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#cbd5e1"/></marker>
+    <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#22c55e"/></marker>
+    <marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f87171"/></marker>
+  </defs>
+  <rect width="1200" height="560" rx="18" fill="#0b1220"/>
+  <text x="40" y="52" fill="#f8fafc" font-size="26" font-weight="800">How one detection travels — and why none is lost</text>
+  <text x="40" y="80" fill="#94a3b8" font-size="15">The Jetson deletes its copy only after the ground station has verified both files byte-for-byte.</text>
+
+  <!-- lifelines -->
+  <g font-size="15" font-weight="800" text-anchor="middle">
+    <rect x="70" y="104" width="200" height="44" rx="10" fill="#1e293b" stroke="#3b82f6"/><text x="170" y="132" fill="#f1f5f9">run.py</text>
+    <rect x="390" y="104" width="200" height="44" rx="10" fill="#1e293b" stroke="#3b82f6"/><text x="490" y="132" fill="#f1f5f9">images/ folder</text>
+    <rect x="610" y="104" width="220" height="44" rx="10" fill="#1e293b" stroke="#3b82f6"/><text x="720" y="132" fill="#f1f5f9">air_transmitter.py</text>
+    <rect x="930" y="104" width="220" height="44" rx="10" fill="#1e293b" stroke="#22c55e"/><text x="1040" y="132" fill="#f1f5f9">Unified GCS</text>
+  </g>
+  <g stroke="#334155" stroke-width="2" stroke-dasharray="4 6">
+    <line x1="170" y1="148" x2="170" y2="530"/><line x1="490" y1="148" x2="490" y2="530"/>
+    <line x1="720" y1="148" x2="720" y2="530"/><line x1="1040" y1="148" x2="1040" y2="530"/>
+  </g>
+  <rect x="855" y="104" width="50" height="436" rx="10" fill="#052e1a" opacity="0.8"/>
+  <text x="880" y="224" fill="#4ade80" font-size="12" font-weight="800" letter-spacing="2" text-anchor="middle" transform="rotate(-90 880 224)">DATALINK</text>
+
+  <g font-size="14">
+    <!-- 1 -->
+    <circle cx="40" cy="186" r="14" fill="#3b82f6"/><text x="40" y="191" fill="#fff" font-weight="800" text-anchor="middle">1</text>
+    <path d="M170 186 H484" stroke="#cbd5e1" stroke-width="2.5" marker-end="url(#a)"/>
+    <text x="186" y="176" fill="#e2e8f0">new person → write N.jpg + N.txt (atomic)</text>
+    <!-- 2 -->
+    <circle cx="40" cy="240" r="14" fill="#3b82f6"/><text x="40" y="245" fill="#fff" font-weight="800" text-anchor="middle">2</text>
+    <path d="M490 240 H714" stroke="#cbd5e1" stroke-width="2.5" marker-end="url(#a)"/>
+    <text x="506" y="230" fill="#e2e8f0">pair found (polled every 0.5 s)</text>
+    <!-- 3 -->
+    <circle cx="40" cy="300" r="14" fill="#3b82f6"/><text x="40" y="305" fill="#fff" font-weight="800" text-anchor="middle">3</text>
+    <path d="M720 300 H1034" stroke="#cbd5e1" stroke-width="2.5" marker-end="url(#a)"/>
+    <text x="736" y="290" fill="#e2e8f0">TCP 5055: [header + SHA-256] [JPG] [TXT]</text>
+    <!-- 4 -->
+    <circle cx="40" cy="356" r="14" fill="#3b82f6"/><text x="40" y="361" fill="#fff" font-weight="800" text-anchor="middle">4</text>
+    <rect x="958" y="334" width="164" height="44" rx="8" fill="#14532d" stroke="#22c55e"/>
+    <text x="1040" y="352" fill="#dcfce7" font-size="12.5" font-weight="700" text-anchor="middle">check SHA-256</text>
+    <text x="1040" y="369" fill="#dcfce7" font-size="12.5" font-weight="700" text-anchor="middle">save to session folder</text>
+    <!-- 5 -->
+    <circle cx="40" cy="414" r="14" fill="#22c55e"/><text x="40" y="419" fill="#fff" font-weight="800" text-anchor="middle">5</text>
+    <path d="M1040 414 H726" stroke="#22c55e" stroke-width="3" marker-end="url(#g)"/>
+    <text x="790" y="404" fill="#4ade80" font-weight="800" text-anchor="middle" font-family="DejaVu Sans Mono, Consolas, monospace">ACK:N:OK</text>
+    <!-- 6 -->
+    <circle cx="40" cy="464" r="14" fill="#22c55e"/><text x="40" y="469" fill="#fff" font-weight="800" text-anchor="middle">6</text>
+    <path d="M720 464 H496" stroke="#cbd5e1" stroke-width="2.5" marker-end="url(#a)"/>
+    <text x="508" y="454" fill="#e2e8f0">delete N.jpg + N.txt on the Jetson</text>
+    <!-- failure -->
+    <rect x="70" y="488" width="680" height="48" rx="10" fill="#2a1215" stroke="#7f1d1d"/>
+    <path d="M86 512 h22" stroke="#f87171" stroke-width="3" marker-end="url(#r)"/>
+    <text x="120" y="508" fill="#fecaca" font-weight="700">No ACK, wrong ACK, link drop or GCS stopped?</text>
+    <text x="120" y="526" fill="#fca5a5" font-size="13">The pair stays on the Jetson and is sent again automatically (retry every 2 s).</text>
+  </g>
+</svg>

@@ -1,3 +1,11 @@
+<p align="center">
+  <img src="docs/images/banner.svg" alt="UAV Mission Suite" width="100%">
+</p>
+
+<p align="center">
+  <b>Author:</b> Murodov Narimonjon Muxtorovich
+</p>
+
 # UAV Mission Suite
 
 A person‑detection system for a fixed‑wing UAV:
@@ -12,6 +20,7 @@ Installers for the ground app are on the **Releases** page, and the release note
 ## Contents
 
 1. [Architecture](#1-architecture)
+   - [Screenshots](#screenshots)
 2. [Data flow and protocol](#2-data-flow-and-protocol)
 3. [Network and ports](#3-network-and-ports)
 4. [Repository layout](#4-repository-layout)
@@ -19,6 +28,7 @@ Installers for the ground app are on the **Releases** page, and the release note
 6. [Ground PC setup](#6-ground-pc-setup)
 7. [Before every flight](#7-before-every-flight)
 8. [Troubleshooting](#8-troubleshooting)
+9. [Author](#9-author)
 
 **Placeholders used in this README** (replace them with your values):
 
@@ -37,31 +47,9 @@ All devices must be in the same subnet, for example the datalink's default `192.
 
 ## 1. Architecture
 
-```
-                       AIRCRAFT                                              GROUND
-┌───────────────────────────────────────────────────────────┐
-│                                                           │
-│  Flight controller (ArduPilot)                            │
-│        │ UART (MAVLink, e.g. /dev/ttyTHS1 @ 115200)       │
-│        ▼                                                  │
-│  ┌──────────────────── Jetson ─────────────────────────┐  │
-│  │                                                     │  │
-│  │  mav_splitter.py ──UDP 14551──► run.py              │  │
-│  │        └────────UDP 14550──► (optional 2nd script)  │  │
-│  │                                   │                 │  │
-│  │  gimbal camera ──RTSP 8554──► run.py                │  │      ┌──────────────── Ground PC ───────────────┐
-│  │                                   │ TensorRT        │  │      │                                          │
-│  │                                   │ person detector │  │      │  Unified GCS                             │
-│  │                                   ▼ + tracker       │  │      │   ├─ Detections  ◄── TCP 5055 (images)   │
-│  │                          images/N.jpg + N.txt       │  │      │   ├─ Offline map                         │
-│  │                                   │                 │  │      │   ├─ Gimbal     ◄── RTSP 8554 + UDP 37260│
-│  │                          air_transmitter.py ────────┼──┼──────┼──►├─ Services   ◄── SSH 22               │
-│  │                                                     │  │ data │   ├─ Pre-flight ◄── SSH 22 + RTSP        │
-│  └─────────────────────────────────────────────────────┘  │ link │   └─ Terminal   ◄── SSH 22               │
-│                                                           │      │                                          │
-│  Gimbal camera (RTSP video, UDP gimbal control) ──────────┼──────┼──►                                       │
-└───────────────────────────────────────────────────────────┘      └──────────────────────────────────────────┘
-```
+<p align="center">
+  <img src="docs/images/architecture.svg" alt="System architecture: aircraft with flight controller, Jetson and gimbal camera, connected over the datalink to the Unified GCS ground station" width="100%">
+</p>
 
 ### Air side (Jetson)
 
@@ -87,9 +75,36 @@ All devices must be in the same subnet, for example the datalink's default `192.
 | Pre‑flight Check | SSH, RTSP | One button. Shows **READY FOR FLIGHT** or **NOT READY**, with reasons. |
 | Terminal | SSH | A full shell on the Jetson. |
 
+### Screenshots
+
+> The screenshots were taken from the installed app connected to a test Jetson, with example addresses (`192.168.144.x`, user `jetson`) and sample detections.
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/images/app-detections.png" alt="Detections page"><br><b>Detections</b>: every person found, with image, GPS and flight data.</td>
+    <td width="50%"><img src="docs/images/app-offline-map.png" alt="Offline map"><br><b>Offline map</b>: where the image was taken, plus all other detections.</td>
+  </tr>
+  <tr>
+    <td><img src="docs/images/app-gimbal.png" alt="Gimbal page"><br><b>Gimbal</b>: live camera with angle, zoom and focus control.</td>
+    <td><img src="docs/images/app-preflight.png" alt="Pre-flight Check page"><br><b>Pre‑flight Check</b>: one button, clear READY / NOT READY.</td>
+  </tr>
+  <tr>
+    <td><img src="docs/images/app-services.png" alt="Services page"><br><b>Services</b>: live logs of the Jetson services, colour‑coded.</td>
+    <td><img src="docs/images/app-services-suggest.png" alt="Service name suggestions"><br><b>Services</b>: type a few letters and pick the service.</td>
+  </tr>
+  <tr>
+    <td><img src="docs/images/app-connection.png" alt="Connection page"><br><b>Connection</b>: Jetson login, camera IP and network check.</td>
+    <td><img src="docs/images/app-terminal.png" alt="Terminal page"><br><b>Terminal</b>: a full shell on the Jetson.</td>
+  </tr>
+</table>
+
 ---
 
 ## 2. Data flow and protocol
+
+<p align="center">
+  <img src="docs/images/data-flow.svg" alt="How one detection travels from run.py to the ground station, and is deleted on the Jetson only after a verified ACK" width="100%">
+</p>
 
 1. `run.py` detects a new person and writes `N.jpg` (640×640) and `N.txt`:
    ```
@@ -152,6 +167,9 @@ jetson/
 │   └── mav_splitter.py      copy into <splitter-folder>
 └── systemd/
     └── unbuffered-logs.conf drop-in so service logs appear immediately
+
+docs/
+└── images/                  pictures used in this README
 ```
 
 These files are **not** in this repository. You add them on the Jetson yourself:
@@ -162,6 +180,10 @@ These files are **not** in this repository. You add them on the Jetson yourself:
 ---
 
 ## 5. Jetson setup
+
+<p align="center">
+  <img src="docs/images/jetson-setup.svg" alt="Jetson setup in six steps" width="100%">
+</p>
 
 Tested target: a Jetson AGX Orin with JetPack installed with NVIDIA SDK Manager.
 
@@ -385,6 +407,10 @@ ground/packaging/windows/build_exe.sh <work-folder>
 
 ## 7. Before every flight
 
+<p align="center">
+  <img src="docs/images/flight-checklist.svg" alt="Before every flight: five steps" width="100%">
+</p>
+
 1. Power on the aircraft and the datalink, and connect the ground PC.
 2. Open Unified GCS. On **Detections**, press **⟳ Check**. If old or test captures are waiting, press **Clear…**.
 3. Press **▶ Start**.
@@ -405,3 +431,9 @@ ground/packaging/windows/build_exe.sh <work-folder>
 | A service shows nothing in `journalctl` | Add `PYTHONUNBUFFERED=1` (section 5.4). |
 | No video on the Gimbal page | Check `<camera-ip>` on the Connection page, and that the PC can ping it. |
 | "Port 5055 is in use" on the GCS | Another program, or a second copy of the GCS, uses the port. Close it. |
+
+---
+
+## 9. Author
+
+**Murodov Narimonjon Muxtorovich**: design and development of UAV Mission Suite (Jetson air side and the Unified GCS ground station).

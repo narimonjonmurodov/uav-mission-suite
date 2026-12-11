@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="700" viewBox="0 0 1200 700" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#94a3b8"/></marker>
+    <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#22c55e"/></marker>
+    <marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#60a5fa"/></marker>
+    <marker id="o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#f59e0b"/></marker>
+  </defs>
+  <rect width="1200" height="700" rx="18" fill="#0b1220"/>
+  <text x="40" y="52" fill="#f8fafc" font-size="26" font-weight="800">System architecture</text>
+  <text x="40" y="80" fill="#94a3b8" font-size="15">Everything left of the datalink flies on the aircraft; everything right of it runs on the ground PC.</text>
+
+  <!-- AIR -->
+  <rect x="30" y="104" width="610" height="566" rx="16" fill="#0f1a2e" stroke="#1e3a5f" stroke-width="2"/>
+  <text x="54" y="138" fill="#93c5fd" font-size="14" font-weight="800" letter-spacing="2">AIRCRAFT</text>
+
+  <!-- FC -->
+  <rect x="54" y="160" width="190" height="70" rx="12" fill="#1e293b" stroke="#475569"/>
+  <text x="149" y="190" fill="#f1f5f9" font-size="16" font-weight="700" text-anchor="middle">Flight controller</text>
+  <text x="149" y="212" fill="#94a3b8" font-size="13" text-anchor="middle">ArduPilot · GPS</text>
+  <!-- Camera -->
+  <rect x="54" y="560" width="190" height="80" rx="12" fill="#1e293b" stroke="#475569"/>
+  <text x="149" y="592" fill="#f1f5f9" font-size="16" font-weight="700" text-anchor="middle">Gimbal camera</text>
+  <text x="149" y="614" fill="#94a3b8" font-size="13" text-anchor="middle">RTSP video · UDP control</text>
+
+  <!-- Jetson box -->
+  <rect x="280" y="150" width="340" height="390" rx="14" fill="#111c33" stroke="#3b82f6" stroke-width="2"/>
+  <text x="300" y="178" fill="#60a5fa" font-size="14" font-weight="800" letter-spacing="2">JETSON</text>
+
+  <rect x="300" y="194" width="300" height="58" rx="10" fill="#1e293b" stroke="#334155"/>
+  <text x="318" y="219" fill="#f1f5f9" font-size="15" font-weight="700">mav_splitter.py</text>
+  <text x="318" y="239" fill="#94a3b8" font-size="12.5">MAVLink → UDP 14551 / 14550 · FC health log</text>
+
+  <rect x="300" y="290" width="300" height="88" rx="10" fill="#1e293b" stroke="#334155"/>
+  <text x="318" y="315" fill="#f1f5f9" font-size="15" font-weight="700">run.py</text>
+  <text x="318" y="336" fill="#94a3b8" font-size="12.5">TensorRT person detector + tracker</text>
+  <text x="318" y="355" fill="#94a3b8" font-size="12.5">writes images/N.jpg (640×640) + N.txt (GPS)</text>
+
+  <rect x="300" y="414" width="300" height="34" rx="8" fill="#0b1220" stroke="#334155" stroke-dasharray="5 4"/>
+  <text x="450" y="436" fill="#cbd5e1" font-size="13" text-anchor="middle" font-family="DejaVu Sans Mono, Consolas, monospace">images/  1.jpg 1.txt 2.jpg 2.txt …</text>
+
+  <rect x="300" y="470" width="300" height="56" rx="10" fill="#1e293b" stroke="#334155"/>
+  <text x="318" y="494" fill="#f1f5f9" font-size="15" font-weight="700">air_transmitter.py</text>
+  <text x="318" y="514" fill="#94a3b8" font-size="12.5">sends pairs, deletes only after verified ACK</text>
+
+  <!-- air arrows -->
+  <path d="M244 195 H296" stroke="#94a3b8" stroke-width="2.5" fill="none" marker-end="url(#a)" marker-start="url(#a)"/>
+  <text x="252" y="186" fill="#94a3b8" font-size="11">UART</text>
+  <path d="M450 252 V286" stroke="#94a3b8" stroke-width="2.5" fill="none" marker-end="url(#a)"/>
+  <text x="458" y="274" fill="#94a3b8" font-size="11">UDP 14551</text>
+  <path d="M244 590 C 270 590, 270 340, 296 340" stroke="#60a5fa" stroke-width="2.5" fill="none" marker-end="url(#b)"/>
+  <text x="252" y="560" fill="#60a5fa" font-size="11">RTSP 8554</text>
+  <path d="M450 378 V410" stroke="#94a3b8" stroke-width="2.5" fill="none" marker-end="url(#a)"/>
+  <path d="M450 448 V466" stroke="#94a3b8" stroke-width="2.5" fill="none" marker-end="url(#a)"/>
+
+  <!-- DATALINK -->
+  <rect x="655" y="104" width="70" height="566" rx="14" fill="#052e1a" stroke="#166534" stroke-width="2"/>
+  <text x="690" y="230" fill="#4ade80" font-size="15" font-weight="800" letter-spacing="3" text-anchor="middle" transform="rotate(-90 690 230)">DATALINK</text>
+
+  <!-- GROUND -->
+  <rect x="740" y="104" width="430" height="566" rx="16" fill="#0f1a2e" stroke="#1e3a5f" stroke-width="2"/>
+  <text x="764" y="138" fill="#93c5fd" font-size="14" font-weight="800" letter-spacing="2">GROUND PC · UNIFIED GCS</text>
+
+  <g font-size="14">
+    <rect x="800" y="160" width="350" height="56" rx="10" fill="#1e293b" stroke="#22c55e"/>
+    <text x="818" y="184" fill="#f1f5f9" font-weight="700">Detections + Offline map</text>
+    <text x="818" y="204" fill="#94a3b8" font-size="12.5">receive · verify SHA-256 · ACK · sessions</text>
+
+    <rect x="800" y="232" width="350" height="56" rx="10" fill="#1e293b" stroke="#60a5fa"/>
+    <text x="818" y="256" fill="#f1f5f9" font-weight="700">Gimbal</text>
+    <text x="818" y="276" fill="#94a3b8" font-size="12.5">live video · angle · zoom · focus</text>
+
+    <rect x="800" y="304" width="350" height="56" rx="10" fill="#1e293b" stroke="#f59e0b"/>
+    <text x="818" y="328" fill="#f1f5f9" font-weight="700">Services</text>
+    <text x="818" y="348" fill="#94a3b8" font-size="12.5">live journalctl of Jetson services</text>
+
+    <rect x="800" y="376" width="350" height="56" rx="10" fill="#1e293b" stroke="#f59e0b"/>
+    <text x="818" y="400" fill="#f1f5f9" font-weight="700">Pre-flight Check</text>
+    <text x="818" y="420" fill="#94a3b8" font-size="12.5">READY FOR FLIGHT / NOT READY</text>
+
+    <rect x="800" y="448" width="350" height="56" rx="10" fill="#1e293b" stroke="#f59e0b"/>
+    <text x="818" y="472" fill="#f1f5f9" font-weight="700">Terminal</text>
+    <text x="818" y="492" fill="#94a3b8" font-size="12.5">full shell on the Jetson</text>
+
+    <rect x="800" y="520" width="350" height="56" rx="10" fill="#1e293b" stroke="#475569"/>
+    <text x="818" y="544" fill="#f1f5f9" font-weight="700">Connection</text>
+    <text x="818" y="564" fill="#94a3b8" font-size="12.5">Jetson login · camera IP · images folder</text>
+  </g>
+
+  <!-- cross-link arrows -->
+  <path d="M600 498 H778 V188 H794" stroke="#22c55e" stroke-width="3" fill="none" marker-end="url(#g)"/>
+  <path d="M244 604 H762 V260 H794" stroke="#60a5fa" stroke-width="2.5" fill="none" stroke-dasharray="7 5" marker-end="url(#b)"/>
+  <path d="M800 332 H790 M800 404 H790 M800 476 H790 M790 332 V476" stroke="#f59e0b" stroke-width="2.5" fill="none"/>
+  <path d="M790 360 H626" stroke="#f59e0b" stroke-width="2.5" fill="none" stroke-dasharray="7 5" marker-end="url(#o)"/>
+  <!-- legend -->
+  <g font-size="12.5">
+    <line x1="764" y1="606" x2="796" y2="606" stroke="#22c55e" stroke-width="3"/><text x="804" y="610" fill="#cbd5e1">TCP 5055 · detections (image + GPS)</text>
+    <line x1="764" y1="628" x2="796" y2="628" stroke="#60a5fa" stroke-width="2.5" stroke-dasharray="7 5"/><text x="804" y="632" fill="#cbd5e1">RTSP 8554 video · UDP 37260 gimbal</text>
+    <line x1="764" y1="650" x2="796" y2="650" stroke="#f59e0b" stroke-width="2.5" stroke-dasharray="7 5"/><text x="804" y="654" fill="#cbd5e1">SSH 22 · services, pre-flight, terminal</text>
+  </g>
+</svg>

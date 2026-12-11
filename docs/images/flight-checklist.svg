@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="336" viewBox="0 0 1200 336" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif">
+<defs><marker id="m" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#22c55e"/></marker></defs>
+<rect width="1200" height="336" rx="18" fill="#0b1220"/>
+<text x="40" y="52" fill="#f8fafc" font-size="26" font-weight="800">Before every flight</text>
+<text x="40" y="80" fill="#94a3b8" font-size="15">Five steps in Unified GCS. Only fly when the pre-flight check is green.</text>
+<rect x="40" y="104" width="197" height="190" rx="14" fill="#111c33" stroke="#1e3a5f" stroke-width="2"/>
+<circle cx="74" cy="140" r="18" fill="#22c55e"/>
+<text x="74" y="146" fill="#fff" font-size="17" font-weight="800" text-anchor="middle">1</text>
+<text x="102" y="146" fill="#f1f5f9" font-size="17" font-weight="800">Power + link</text>
+<text x="60" y="180" fill="#cbd5e1" font-size="13.5">Aircraft, Jetson and</text>
+<text x="60" y="201" fill="#cbd5e1" font-size="13.5">datalink on; ground PC</text>
+<text x="60" y="222" fill="#cbd5e1" font-size="13.5">cable connected.</text>
+<path d="M241 199 H267" stroke="#22c55e" stroke-width="3" marker-end="url(#m)"/>
+<rect x="271" y="104" width="197" height="190" rx="14" fill="#111c33" stroke="#1e3a5f" stroke-width="2"/>
+<circle cx="305" cy="140" r="18" fill="#22c55e"/>
+<text x="305" y="146" fill="#fff" font-size="17" font-weight="800" text-anchor="middle">2</text>
+<text x="333" y="146" fill="#f1f5f9" font-size="17" font-weight="800">Check queue</text>
+<text x="291" y="180" fill="#cbd5e1" font-size="13.5">Detections → ⟳ Check.</text>
+<text x="291" y="201" fill="#cbd5e1" font-size="13.5">Old or test captures?</text>
+<text x="291" y="222" fill="#cbd5e1" font-size="13.5">Clear… them.</text>
+<path d="M472 199 H498" stroke="#22c55e" stroke-width="3" marker-end="url(#m)"/>
+<rect x="502" y="104" width="197" height="190" rx="14" fill="#111c33" stroke="#1e3a5f" stroke-width="2"/>
+<circle cx="536" cy="140" r="18" fill="#22c55e"/>
+<text x="536" y="146" fill="#fff" font-size="17" font-weight="800" text-anchor="middle">3</text>
+<text x="564" y="146" fill="#f1f5f9" font-size="17" font-weight="800">Start</text>
+<text x="522" y="180" fill="#cbd5e1" font-size="13.5">Press ▶ Start.</text>
+<text x="522" y="201" fill="#cbd5e1" font-size="13.5">Receiver shows</text>
+<text x="522" y="222" fill="#cbd5e1" font-size="13.5">RECEIVING.</text>
+<path d="M702 199 H728" stroke="#22c55e" stroke-width="3" marker-end="url(#m)"/>
+<rect x="732" y="104" width="197" height="190" rx="14" fill="#111c33" stroke="#1e3a5f" stroke-width="2"/>
+<circle cx="766" cy="140" r="18" fill="#22c55e"/>
+<text x="766" y="146" fill="#fff" font-size="17" font-weight="800" text-anchor="middle">4</text>
+<text x="794" y="146" fill="#f1f5f9" font-size="17" font-weight="800">Pre-flight</text>
+<text x="752" y="180" fill="#cbd5e1" font-size="13.5">Run pre-flight check.</text>
+<text x="752" y="201" fill="#cbd5e1" font-size="13.5">Wait for</text>
+<text x="752" y="222" fill="#cbd5e1" font-size="13.5">READY FOR FLIGHT.</text>
+<path d="M933 199 H959" stroke="#22c55e" stroke-width="3" marker-end="url(#m)"/>
+<rect x="963" y="104" width="197" height="190" rx="14" fill="#111c33" stroke="#1e3a5f" stroke-width="2"/>
+<circle cx="997" cy="140" r="18" fill="#22c55e"/>
+<text x="997" y="146" fill="#fff" font-size="17" font-weight="800" text-anchor="middle">5</text>
+<text x="1025" y="146" fill="#f1f5f9" font-size="17" font-weight="800">Offline map</text>
+<text x="983" y="180" fill="#cbd5e1" font-size="13.5">No internet in the field?</text>
+<text x="983" y="201" fill="#cbd5e1" font-size="13.5">Download this view</text>
+<text x="983" y="222" fill="#cbd5e1" font-size="13.5">beforehand.</text>
+</svg>

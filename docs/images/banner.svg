@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="300" viewBox="0 0 1200 300" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0b1220"/>
+      <stop offset="1" stop-color="#14233d"/>
+    </linearGradient>
+    <linearGradient id="beam" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3b82f6" stop-opacity="0.45"/>
+      <stop offset="1" stop-color="#3b82f6" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="300" rx="18" fill="url(#bg)"/>
+  <!-- grid -->
+  <g stroke="#1e3a5f" stroke-width="1" opacity="0.55">
+    <path d="M760 0V300M820 0V300M880 0V300M940 0V300M1000 0V300M1060 0V300M1120 0V300"/>
+    <path d="M700 60H1200M700 120H1200M700 180H1200M700 240H1200"/>
+  </g>
+  <!-- aircraft -->
+  <g transform="translate(960 92) rotate(-8)">
+    <path d="M-95 0 L70 0 L95 -4 L70 -8 L-95 -8 Z" fill="#e2e8f0"/>
+    <path d="M-5 -4 L-40 -70 L-22 -70 L25 -4 Z" fill="#cbd5e1"/>
+    <path d="M-5 -4 L-40 62 L-22 62 L25 -4 Z" fill="#94a3b8"/>
+    <path d="M-90 -4 L-108 -30 L-98 -30 L-75 -4 Z" fill="#cbd5e1"/>
+    <path d="M-90 -4 L-108 22 L-98 22 L-75 -4 Z" fill="#94a3b8"/>
+    <circle cx="20" cy="6" r="7" fill="#0f172a" stroke="#3b82f6" stroke-width="3"/>
+  </g>
+  <!-- camera beam -->
+  <path d="M981 100 L900 270 L1080 270 Z" fill="url(#beam)"/>
+  <!-- detections on ground -->
+  <g fill="none" stroke="#ef4444" stroke-width="3">
+    <rect x="935" y="232" width="18" height="30" rx="2"/>
+    <rect x="1010" y="240" width="18" height="30" rx="2"/>
+  </g>
+  <g fill="#f8fafc"><circle cx="944" cy="242" r="4"/><circle cx="1019" cy="250" r="4"/></g>
+  <text x="932" y="226" fill="#ef4444" font-size="12" font-weight="700">ID 1</text>
+  <text x="1007" y="234" fill="#ef4444" font-size="12" font-weight="700">ID 2</text>
+  <!-- datalink waves -->
+  <g fill="none" stroke="#22c55e" stroke-width="3" stroke-linecap="round" opacity="0.9">
+    <path d="M860 150 q-14 14 0 28"/><path d="M845 140 q-24 24 0 48"/><path d="M830 130 q-34 34 0 68"/>
+  </g>
+  <!-- text -->
+  <text x="60" y="118" fill="#f8fafc" font-size="54" font-weight="800">UAV Mission Suite</text>
+  <text x="62" y="160" fill="#93c5fd" font-size="19" font-weight="600">On-board person detection · Verified datalink delivery · Ground station</text>
+  <g font-size="15" font-weight="700">
+    <rect x="60" y="192" width="168" height="34" rx="17" fill="#1e293b" stroke="#334155"/>
+    <text x="144" y="214" fill="#e2e8f0" text-anchor="middle">Jetson · TensorRT</text>
+    <rect x="240" y="192" width="150" height="34" rx="17" fill="#1e293b" stroke="#334155"/>
+    <text x="315" y="214" fill="#e2e8f0" text-anchor="middle">ArduPilot GPS</text>
+    <rect x="402" y="192" width="190" height="34" rx="17" fill="#1e293b" stroke="#334155"/>
+    <text x="497" y="214" fill="#e2e8f0" text-anchor="middle">Ubuntu · Windows GCS</text>
+  </g>
+  <text x="62" y="266" fill="#64748b" font-size="15">by Murodov Narimonjon Muxtorovich</text>
+</svg>
