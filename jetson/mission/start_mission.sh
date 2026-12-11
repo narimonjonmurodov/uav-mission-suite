@@ -18,7 +18,7 @@ echo "Camera is online!"
 
 cd "$SCRIPT_DIR" || { echo "[Fatal] Folder $SCRIPT_DIR not found"; exit 1; }
 
-python3 zr10_pitch.py || echo "[Warn] zr10_pitch.py failed (continuing)"
+python3 zr10_gimbal.py --pitch=-45 --yaw=90 || echo "[Warn] zr10_pitch.py failed (continuing)"
 sleep 2
 python3 zr10_setup.py --zoom 2 --fx 960 --fy 540 || echo "[Warn] zr10_setup.py failed (continuing)"
 

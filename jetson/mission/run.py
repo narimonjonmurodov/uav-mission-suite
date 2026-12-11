@@ -52,7 +52,7 @@ SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 
 # --- Model -------------------------------------------------------------------
 # Main model. To switch to the other one, use:  os.path.join(SCRIPT_DIR, "best.engine")
-ENGINE_PATH = os.path.join(SCRIPT_DIR, "sulton", "best.engine")
+ENGINE_PATH = os.path.join(SCRIPT_DIR, "best.engine")
 
 # --- Camera / flight controller ---------------------------------------------
 RTSP_URL = "rtsp://192.168.144.25:8554/main.264"
